@@ -1,0 +1,10 @@
+# macOS
+.DS_Store
+
+# Test / coverage output
+*.out
+coverage.html
+coverage.txt
+
+# Local builds
+/dist/

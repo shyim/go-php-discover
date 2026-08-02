@@ -1,0 +1,70 @@
+# golangci-lint configuration (v2 format)
+# Docs: https://golangci-lint.run/
+version: "2"
+
+linters:
+  # Enable every linter. The small `disable` list below only contains
+  # deprecated duplicates and linters that conflict with this project.
+  default: all
+  disable:
+    # Deprecated (since v2.2.0), superseded by wsl_v5 which is enabled.
+    - wsl
+    # Deprecated (since v2.12.0), superseded by gomodguard_v2 which is enabled.
+    - gomodguard
+    # Demands an external `_test` package, but the unit tests exercise
+    # unexported helpers (parseVersion, phpBinaryNameRe, knownLocationGlobs).
+    - testpackage
+    # Requires verbose names for identifiers used beyond a tiny scope;
+    # idiomatic short names (p, v, i, ok) in small scopes are fine here.
+    - varnamelen
+  settings:
+    depguard:
+      rules:
+        Main:
+          allow:
+            - $gostd
+            - github.com/shyim/go-php-discover
+    exhaustruct:
+      # Version is a small value type whose zero value is idiomatic
+      # (Version{}, false) and must stay constructible positionally in tests.
+      exclude:
+        - github.com/shyim/go-php-discover.Version
+    gocritic:
+      enabled-checks:
+        - equalFold
+        - hugeParam
+        - indexAlloc
+        - octalLiteral
+        - rangeExprCopy
+        - rangeValCopy
+        - sloppyReassign
+        - stringConcatSimplify
+        - truncateCmp
+        - unnecessaryBlock
+        - unnecessaryDefer
+    goconst:
+      # Test data repeats version strings on purpose.
+      ignore-tests: true
+    paralleltest:
+      # Tests are fast and some use t.Setenv, which forbids t.Parallel.
+      ignore-missing: true
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: true
+      branch-max-lines: 2
+  exclusions:
+    generated: lax
+    rules:
+      # G302/G306 in tests: the fake PHP fixtures are shell scripts that must
+      # be executable, so 0600/0755 handling is intentional there.
+      - path: _test\.go
+        text: (G302|G306)
+        linters:
+          - gosec
+      - path: cmd/
+        linters:
+          - forbidigo
+      - path: (discover|sources_unix)\.go
+        text: G204
+        linters:
+          - gosec
